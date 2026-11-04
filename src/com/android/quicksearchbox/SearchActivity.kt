@@ -86,6 +86,9 @@ class SearchActivity : Activity() {
     recordStartTime()
     if (DBG) Log.d(TAG, "onCreate()")
     super.onCreate(savedInstanceState)
+    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+      getWindow().setWindowBlurBehindEnabled(true)
+    }
 
     // This forces the HTTP request to check the users domain to be
     // sent as early as possible.

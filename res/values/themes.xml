@@ -16,7 +16,7 @@
 
 <resources>
 
-    <style name="Theme.QuickSearchBox" parent="@android:style/Theme.Light">
+    <style name="Theme.QuickSearchBox" parent="@style/Theme.Material3Expressive.DayNight">
     </style>
 
     <style name="Theme.QuickSearchBox.Search" parent="@style/Theme.QuickSearchBox">
@@ -26,14 +26,17 @@
         <item name="android:windowContentOverlay">@null</item>
         <item name="android:windowIsTranslucent">true</item>
         <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowBlurBehindEnabled">true</item>
+        <item name="android:backgroundDimEnabled">true</item>
+        <item name="android:backgroundDimAmount">0.35</item>
         <item name="android:windowSoftInputMode">stateUnchanged|adjustResize</item>
     </style>
 
-    <style name="Theme.QuickSearchBox.SearchWidgetConfig" parent="@android:style/Theme.Dialog">
+    <style name="Theme.QuickSearchBox.SearchWidgetConfig" parent="@android:style/Theme.DeviceDefault.Dialog">
         <item name="android:windowBackground">@android:color/transparent</item>
     </style>
 
-    <style name="Theme.SelectSearchSource" parent="@android:style/Theme.Light.NoTitleBar">
+    <style name="Theme.SelectSearchSource" parent="@android:style/Theme.Material3.DayNight.NoTitleBar">
         <item name="android:windowSoftInputMode">stateUnchanged|adjustResize</item>
         <item name="android:colorBackgroundCacheHint">@null</item>
         <item name="android:windowFrame">@null</item>
@@ -41,6 +44,7 @@
         <item name="android:windowIsFloating">true</item>
         <item name="android:backgroundDimEnabled">false</item>
         <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBlurBehindEnabled">true</item>
         <item name="android:windowAnimationStyle">@style/Animation.SelectSearchSource</item>
         <item name="android:windowBackground">@android:color/transparent</item>
     </style>

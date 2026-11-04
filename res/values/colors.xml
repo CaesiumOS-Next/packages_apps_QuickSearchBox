@@ -13,10 +13,14 @@
      See the License for the specific language governing permissions and
      limitations under the License.
 -->
-
 <resources>
-
-    <color name="search_hint">#808080</color>
-    <color name="pane_background">#C0222233</color>
-
+    <color name="search_hint">#B0B0B0</color>
+    <color name="pane_background">#CC1E1A24</color>
+    <!-- Material 3 Expressive Colors & Tints -->
+    <color name="m3_expressive_surface">#B3141218</color>
+    <color name="m3_expressive_surface_container">#CC2B2633</color>
+    <color name="m3_expressive_primary">#D0BCFF</color>
+    <color name="m3_expressive_on_primary">#381E72</color>
+    <color name="m3_expressive_outline">#938F99</color>
+    <color name="m3_expressive_scrim">#40000000</color>
 </resources>
