@@ -29,6 +29,7 @@ android_app {
             "android-common",
             "androidx.core_core",
             "kotlinx_coroutines",
+            "com.google.android.material_material",
     ],
     certificate: "shared",
     product_specific: true,

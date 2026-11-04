@@ -87,7 +87,11 @@ class SearchActivity : Activity() {
     if (DBG) Log.d(TAG, "onCreate()")
     super.onCreate(savedInstanceState)
     if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
-      getWindow().setWindowBlurBehindEnabled(true)
+      try {
+        val method = android.view.Window::class.java.getMethod("setWindowBlurBehindEnabled", java.lang.Boolean.TYPE)
+        method.invoke(getWindow(), true)
+      } catch (_: Throwable) {
+      }
     }
 
     // This forces the HTTP request to check the users domain to be
