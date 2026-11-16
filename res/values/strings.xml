@@ -45,11 +45,49 @@
     <!-- This translation MUST MATCH the string "search_hint" which is found in
          Home/res/values/strings.xml -->
     <string name="google_search_hint">Google Search</string>
+    <string name="web_search_hint">Search the web</string>
 
     <!-- Search settings description for the Google search source. [CHAR LIMIT=50] -->
     <string name="google_search_description">Google Search suggestions</string>
 
     <!-- Title for Voice Search hints bubble -->
-    <string name="voice_search_hint_title">Try saying:</string>
 
+
+    <!-- Search bar. -->
+    <string name="search_hint_format">Search <xliff:g id="engine" example="DuckDuckGo">%1$s</xliff:g></string>
+    <string name="search_suggestions_description"><xliff:g id="engine" example="DuckDuckGo">%1$s</xliff:g> search suggestions</string>
+    <string name="search_go">Search</string>
+    <string name="search_clear">Clear search</string>
+    <string name="search_voice">Voice search</string>
+    <string name="search_more">More options</string>
+    <string name="suggestion_refine">Use suggestion in search box</string>
+
+    <!-- Settings. -->
+    <string name="settings_back">Back</string>
+    <string name="settings_section_engine">Search engine</string>
+    <string name="settings_section_suggestions">Suggestions</string>
+    <string name="settings_section_appearance">Appearance</string>
+    <string name="engine_custom">Custom search engine</string>
+    <string name="engine_custom_summary">Add your own search URL</string>
+    <string name="engine_summary_default">Default \u00b7 <xliff:g id="host" example="google.com">%1$s</xliff:g></string>
+    <string name="engine_summary_no_suggestions"><xliff:g id="host" example="baidu.com">%1$s</xliff:g> \u00b7 No suggestions</string>
+    <string name="show_suggestions_title">Search suggestions</string>
+    <string name="show_suggestions_summary">Show suggestions from your search engine as you type. What you type is sent to it.</string>
+    <string name="blur_wallpaper_title">Blur wallpaper</string>
+    <string name="blur_wallpaper_summary">Blur the wallpaper behind the search box</string>
+    <string name="blur_strength_title">Blur strength</string>
+    <string name="blur_strength_summary">Drag to adjust</string>
+    <string name="blur_unavailable_summary">The system has blur turned off right now, for example because of battery saver</string>
+
+    <!-- Custom search engine dialog. -->
+    <string name="custom_engine_title">Custom search engine</string>
+    <string name="custom_engine_name_hint">Name</string>
+    <string name="custom_engine_search_url_hint">Search URL</string>
+    <string name="custom_engine_search_url_helper" formatted="false">Use %s where the search goes</string>
+    <string name="custom_engine_suggest_url_hint">Suggestions URL (optional)</string>
+    <string name="custom_engine_suggest_url_helper" formatted="false">Use %s where the search goes</string>
+    <string name="custom_engine_save">Save</string>
+    <string name="custom_engine_remove">Remove</string>
+    <string name="custom_engine_name_error">Enter a name</string>
+    <string name="custom_engine_url_error" formatted="false">Enter an https:// URL that contains %s</string>
 </resources>

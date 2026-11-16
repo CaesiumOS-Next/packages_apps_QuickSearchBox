@@ -59,7 +59,7 @@ abstract class AbstractGoogleSourceResult(source: Source, userQuery: String) : S
   override val suggestionFormat: String?
     get() = null
   override val suggestionIcon1: String
-    get() = R.drawable.magnifying_glass.toString()
+    get() = R.drawable.ic_search.toString()
   override val suggestionIcon2: String?
     get() = null
   override val suggestionIntentAction: String?

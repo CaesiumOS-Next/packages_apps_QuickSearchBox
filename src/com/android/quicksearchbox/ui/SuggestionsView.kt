@@ -17,51 +17,82 @@
 package com.android.quicksearchbox.ui
 
 import android.content.Context
+import android.graphics.Rect
 import android.util.AttributeSet
-import android.widget.ListAdapter
-import android.widget.ListView
-import com.android.quicksearchbox.SuggestionPosition
+import android.view.GestureDetector
+import android.view.MotionEvent
+import android.view.View
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.android.quicksearchbox.R
 
 /** Holds a list of suggestions. */
-class SuggestionsView(context: Context?, attrs: AttributeSet?) :
-  ListView(context, attrs), SuggestionsListView<ListAdapter?> {
-  private var mSuggestionsAdapter: SuggestionsAdapter<ListAdapter?>? = null
+class SuggestionsView(context: Context, attrs: AttributeSet?) :
+  RecyclerView(context, attrs), SuggestionsListView<RecyclerView.Adapter<*>> {
+  private var mSuggestionsAdapter: SuggestionsAdapter<RecyclerView.Adapter<*>>? = null
+  private var mBackdropClickListener: OnClickListener? = null
 
-  @Override
-  override fun setSuggestionsAdapter(adapter: SuggestionsAdapter<ListAdapter?>?) {
-    super.setAdapter(adapter?.listAdapter)
-    mSuggestionsAdapter = adapter
+  // Taps on the part of the list that has no suggestion on it count as taps on the backdrop.
+  private val mTapDetector =
+    GestureDetector(
+      context,
+      object : GestureDetector.SimpleOnGestureListener() {
+        override fun onSingleTapUp(e: MotionEvent): Boolean {
+          if (findChildViewUnder(e.x, e.y) == null) {
+            mBackdropClickListener?.onClick(this@SuggestionsView)
+            return true
+          }
+          return false
+        }
+      }
+    )
+
+  init {
+    layoutManager = LinearLayoutManager(context)
+    addItemDecoration(GapDecoration(resources.getDimensionPixelSize(R.dimen.suggestion_gap)))
   }
 
   @Override
-  override fun getSuggestionsAdapter(): SuggestionsAdapter<ListAdapter?>? {
+  override fun setSuggestionsAdapter(adapter: SuggestionsAdapter<RecyclerView.Adapter<*>>?) {
+    mSuggestionsAdapter = adapter
+    setAdapter(adapter?.listAdapter)
+  }
+
+  @Override
+  override fun getSuggestionsAdapter(): SuggestionsAdapter<RecyclerView.Adapter<*>>? {
     return mSuggestionsAdapter
   }
 
   @Override
-  override fun onFinishInflate() {
-    super.onFinishInflate()
-    setItemsCanFocus(true)
+  override fun getSelectedItemId(): Long {
+    val focused = focusedChild ?: return NO_ID
+    val position = findContainingViewHolder(focused)?.bindingAdapterPosition ?: return NO_ID
+    // Suggestion IDs are list positions.
+    return if (position == NO_POSITION) NO_ID else position.toLong()
   }
 
-  /**
-   * Gets the position of the selected suggestion.
-   *
-   * @return A 0-based index, or `-1` if no suggestion is selected.
-   */
-  val selectedPosition: Int
-    get() = getSelectedItemPosition()
+  /** Sets the listener to be notified of taps on the area of the list that has no items. */
+  fun setBackdropClickListener(listener: OnClickListener?) {
+    mBackdropClickListener = listener
+  }
 
-  /**
-   * Gets the selected suggestion.
-   *
-   * @return `null` if no suggestion is selected.
-   */
-  val selectedSuggestion: SuggestionPosition
-    get() = getSelectedItem() as SuggestionPosition
+  @Override
+  override fun onTouchEvent(e: MotionEvent): Boolean {
+    mTapDetector.onTouchEvent(e)
+    return super.onTouchEvent(e)
+  }
 
-  companion object {
-    private const val DBG = false
-    private const val TAG = "QSB.SuggestionsView"
+  /** Puts a gap between consecutive suggestions. */
+  private class GapDecoration(private val mGap: Int) : RecyclerView.ItemDecoration() {
+    override fun getItemOffsets(
+      outRect: Rect,
+      view: View,
+      parent: RecyclerView,
+      state: RecyclerView.State
+    ) {
+      if (parent.getChildAdapterPosition(view) > 0) {
+        outRect.top = mGap
+      }
+    }
   }
 }

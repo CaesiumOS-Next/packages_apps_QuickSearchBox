@@ -27,28 +27,23 @@ import android.text.TextUtils
 import android.util.Log
 import com.android.common.Search
 import com.android.quicksearchbox.QsbApplication
+import com.android.quicksearchbox.engines.SearchEngines
 import java.io.UnsupportedEncodingException
 import java.net.URLEncoder
 import java.util.Locale
 
 /**
  * This class is purely here to get search queries and route them to the global
- * [Intent.ACTION_WEB_SEARCH].
+ * [Intent.ACTION_WEB_SEARCH]. The query is opened in the search provider the user selected in
+ * settings, which is Google unless they changed it.
  */
 class GoogleSearch : Activity() {
-  // Used to figure out which domain to base search requests
-  // on.
-  private var mSearchDomainHelper: SearchBaseUrlHelper? = null
-
   @Override
   protected override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
     val intent: Intent? = getIntent()
     val action: String? = if (intent != null) intent.getAction() else null
 
-    // This should probably be moved so as to
-    // send out the request to /checksearchdomain as early as possible.
-    mSearchDomainHelper = QsbApplication.get(this).searchBaseUrlHelper
     if (Intent.ACTION_WEB_SEARCH.equals(action) || Intent.ACTION_SEARCH.equals(action)) {
       handleWebSearchIntent(intent)
     }
@@ -89,12 +84,18 @@ class GoogleSearch : Activity() {
       applicationId = getPackageName()
     }
     return try {
+      val engine = SearchEngines.selected(QsbApplication[this].settings!!)
       val searchUri =
-        (mSearchDomainHelper!!.searchBaseUrl.toString() +
-          "&source=android-" +
-          source +
-          "&q=" +
-          URLEncoder.encode(query, "UTF-8"))
+        if (engine.isGoogle) {
+          // Google keeps using the country-specific base URL.
+          (QsbApplication[this].searchBaseUrlHelper!!.searchBaseUrl.toString() +
+            "&source=android-" +
+            source +
+            "&q=" +
+            URLEncoder.encode(query, "UTF-8"))
+        } else {
+          engine.buildSearchUrl(query.orEmpty())
+        }
       val launchUriIntent = Intent(Intent.ACTION_VIEW, Uri.parse(searchUri))
       launchUriIntent.putExtra(Browser.EXTRA_APPLICATION_ID, applicationId)
       launchUriIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

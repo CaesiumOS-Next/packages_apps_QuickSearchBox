@@ -18,19 +18,17 @@ package com.android.quicksearchbox.ui
 
 import android.view.View
 import android.view.ViewGroup
-import android.widget.BaseAdapter
-import android.widget.ListAdapter
-import com.android.quicksearchbox.SuggestionCursor
+import androidx.recyclerview.widget.RecyclerView
 import com.android.quicksearchbox.SuggestionPosition
 
 /** Uses a [Suggestions] object to back a [SuggestionsView]. */
-class SuggestionsListAdapter(viewFactory: SuggestionViewFactory?) :
-  SuggestionsAdapterBase<ListAdapter?>(viewFactory!!) {
-  private val mAdapter: SuggestionsListAdapter.Adapter
+class SuggestionsListAdapter(viewFactory: SuggestionViewFactory) :
+  SuggestionsAdapterBase<RecyclerView.Adapter<*>>(viewFactory) {
+  private val mAdapter = SuggestionsRecyclerAdapter()
 
   @get:Override
   override val isEmpty: Boolean
-    get() = mAdapter.getCount() == 0
+    get() = mAdapter.itemCount == 0
 
   @Override
   override fun getSuggestion(suggestionId: Long): SuggestionPosition {
@@ -38,7 +36,7 @@ class SuggestionsListAdapter(viewFactory: SuggestionViewFactory?) :
   }
 
   @get:Override
-  override val listAdapter: BaseAdapter
+  override val listAdapter: RecyclerView.Adapter<*>
     get() = mAdapter
 
   @Override
@@ -48,35 +46,17 @@ class SuggestionsListAdapter(viewFactory: SuggestionViewFactory?) :
 
   @Override
   public override fun notifyDataSetInvalidated() {
-    mAdapter.notifyDataSetInvalidated()
+    // RecyclerView has no notion of an invalidated data set; with no cursor the count is zero.
+    mAdapter.notifyDataSetChanged()
   }
 
-  internal inner class Adapter : BaseAdapter() {
-    @Override
-    override fun getCount(): Int {
-      val s: SuggestionCursor? = currentSuggestions
-      return s?.count ?: 0
-    }
+  /** View holder for a suggestion view. */
+  class SuggestionViewHolder(view: View) : RecyclerView.ViewHolder(view)
 
+  internal inner class SuggestionsRecyclerAdapter : RecyclerView.Adapter<SuggestionViewHolder>() {
     @Override
-    override fun getItem(position: Int): Any? {
-      return getSuggestion(position)
-    }
-
-    @Override
-    override fun getItemId(position: Int): Long {
-      return position.toLong()
-    }
-
-    @Override
-    override fun getView(position: Int, convertView: View?, parent: ViewGroup?): View? {
-      return this@SuggestionsListAdapter.getView(
-        currentSuggestions,
-        position,
-        position.toLong(),
-        convertView,
-        parent
-      )
+    override fun getItemCount(): Int {
+      return currentSuggestions?.count ?: 0
     }
 
     @Override
@@ -85,12 +65,14 @@ class SuggestionsListAdapter(viewFactory: SuggestionViewFactory?) :
     }
 
     @Override
-    override fun getViewTypeCount(): Int {
-      return suggestionViewTypeCount
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): SuggestionViewHolder {
+      return SuggestionViewHolder(createSuggestionView(viewType, parent))
     }
-  }
 
-  init {
-    mAdapter = Adapter()
+    @Override
+    override fun onBindViewHolder(holder: SuggestionViewHolder, position: Int) {
+      bindSuggestionView(holder.itemView, currentSuggestions, position, position.toLong())
+      (holder.itemView as? BaseSuggestionView)?.setSegment(position, itemCount)
+    }
   }
 }

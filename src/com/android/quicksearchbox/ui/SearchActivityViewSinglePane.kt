@@ -31,6 +31,7 @@ class SearchActivityViewSinglePane : SearchActivityView {
 
   @Override
   override fun onResume() {
+    updateUi()
     focusQueryTextView()
   }
 

@@ -16,46 +16,29 @@
 
 package com.android.quicksearchbox.ui
 
-import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import com.android.quicksearchbox.Suggestion
-import com.android.quicksearchbox.SuggestionCursor
 
-/** Suggestion view factory that inflates views from XML. */
-open class SuggestionViewInflater(
-  private val mViewType: String,
-  viewClass: Class<out SuggestionView?>,
-  layoutId: Int,
-  context: Context?
-) : SuggestionViewFactory {
-  private val mViewClass: Class<*>
-  private val mLayoutId: Int
-  private val mContext: Context?
-
-  protected val inflater: LayoutInflater
-    get() = mContext?.getSystemService(Context.LAYOUT_INFLATER_SERVICE) as LayoutInflater
+/**
+ * Suggestion view factory that inflates views from XML.
+ *
+ * @param viewType The unique type of views inflated by this factory.
+ * @param layoutId Resource ID of the layout to use. Its root must be a [SuggestionView].
+ */
+open class SuggestionViewInflater(private val mViewType: String, private val mLayoutId: Int) :
+  SuggestionViewFactory {
 
   override val suggestionViewTypes: Collection<String>
     get() = listOf(mViewType)
 
-  override fun getView(
-    suggestion: SuggestionCursor?,
-    userQuery: String?,
-    convertView: View?,
-    parent: ViewGroup?
-  ): View? {
-    var mConvertView: View? = convertView
-    if (mConvertView == null || !mConvertView::class.equals(mViewClass)) {
-      val layoutId = mLayoutId
-      mConvertView = inflater.inflate(layoutId, parent, false)
-    }
-    if (mConvertView !is SuggestionView) {
-      throw IllegalArgumentException("Not a SuggestionView: $mConvertView")
-    }
-    (mConvertView as SuggestionView).bindAsSuggestion(suggestion, userQuery)
-    return mConvertView
+  override fun createView(viewType: String, parent: ViewGroup): View {
+    // Inflate with the parent's context so that the views pick up the theme of the activity they
+    // are shown in, including dynamic colors.
+    val view = LayoutInflater.from(parent.context).inflate(mLayoutId, parent, false)
+    require(view is SuggestionView) { "Not a SuggestionView: $view" }
+    return view
   }
 
   override fun getViewType(suggestion: Suggestion?): String {
@@ -64,17 +47,5 @@ open class SuggestionViewInflater(
 
   override fun canCreateView(suggestion: Suggestion?): Boolean {
     return true
-  }
-
-  /**
-   * @param viewType The unique type of views inflated by this factory
-   * @param viewClass The expected type of view classes.
-   * @param layoutId resource ID of layout to use.
-   * @param context Context to use for inflating the views.
-   */
-  init {
-    mViewClass = viewClass
-    mLayoutId = layoutId
-    mContext = context
   }
 }

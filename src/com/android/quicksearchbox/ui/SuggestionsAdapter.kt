@@ -17,16 +17,14 @@
 package com.android.quicksearchbox.ui
 
 import android.view.View.OnFocusChangeListener
-import android.widget.ExpandableListAdapter
-import android.widget.ListAdapter
+import androidx.recyclerview.widget.RecyclerView
 import com.android.quicksearchbox.SuggestionPosition
 import com.android.quicksearchbox.Suggestions
 
 /**
  * Interface for suggestions adapters.
  *
- * @param <A> the adapter class used by the UI, probably either [ListAdapter] or
- * [ExpandableListAdapter].
+ * @param <A> the adapter class used by the UI, normally a [RecyclerView.Adapter].
  */
 interface SuggestionsAdapter<A> {
   /** Sets the listener to be notified of clicks on suggestions. */

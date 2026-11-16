@@ -15,8 +15,8 @@
 -->
 
 <searchable xmlns:android="http://schemas.android.com/apk/res/android"
-    android:label="@string/google_search_label"
-    android:hint="@string/google_search_hint"
+    android:label="@string/app_name"
+    android:hint="@string/web_search_hint"
     android:voiceSearchMode="showVoiceSearchButton|launchWebSearch"
     android:queryAfterZeroResults="true"
     android:autoUrlDetect="true"

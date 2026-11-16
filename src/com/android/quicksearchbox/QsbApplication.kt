@@ -23,8 +23,8 @@ import android.os.Handler
 import android.os.Looper
 import android.os.Process
 import android.view.ContextThemeWrapper
+import com.android.quicksearchbox.engines.SearchEngineSuggestClient
 import com.android.quicksearchbox.google.GoogleSource
-import com.android.quicksearchbox.google.GoogleSuggestClient
 import com.android.quicksearchbox.google.SearchBaseUrlHelper
 import com.android.quicksearchbox.ui.DefaultSuggestionViewFactory
 import com.android.quicksearchbox.ui.SuggestionViewFactory
@@ -227,10 +227,13 @@ class QsbApplication(context: Context?) {
     }
 
   protected fun createSuggestionViewFactory(): SuggestionViewFactory {
-    return DefaultSuggestionViewFactory(context)
+    return DefaultSuggestionViewFactory()
   }
 
-  /** Gets the Google source. May only be called from the main thread. */
+  /**
+   * Gets the web search source, which follows the search provider selected in settings (Google by
+   * default). May only be called from the main thread.
+   */
   val googleSource: GoogleSource?
     get() {
       checkThread()
@@ -241,7 +244,13 @@ class QsbApplication(context: Context?) {
     }
 
   protected fun createGoogleSource(): GoogleSource {
-    return GoogleSuggestClient(context, mainThreadHandler, iconLoaderExecutor!!, config!!)
+    return SearchEngineSuggestClient(
+      context,
+      mainThreadHandler,
+      iconLoaderExecutor!!,
+      config!!,
+      settings!!
+    )
   }
 
   /** Gets Voice Search utilities. */

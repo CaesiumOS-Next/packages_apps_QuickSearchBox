@@ -27,11 +27,17 @@ import android.os.Looper
 import android.text.TextUtils
 import android.util.Log
 import android.view.Menu
+import android.view.MenuItem
 import android.view.View
+import android.widget.PopupMenu
+import androidx.core.view.WindowCompat
 import com.android.common.Search
+import com.android.quicksearchbox.engines.SearchEngines
+import com.android.quicksearchbox.settings.SettingsActivity
 import com.android.quicksearchbox.ui.SearchActivityView
 import com.android.quicksearchbox.ui.SuggestionClickListener
 import com.android.quicksearchbox.ui.SuggestionsAdapter
+import com.android.quicksearchbox.ui.WallpaperBlur
 import com.google.common.annotations.VisibleForTesting
 import com.google.common.base.CharMatcher
 import java.io.File
@@ -73,6 +79,7 @@ class SearchActivity : Activity() {
       }
     }
   private var mDestroyListener: OnDestroyListener? = null
+  private var mWallpaperBlur: WallpaperBlur? = null
 
   /** Called when the activity is first created. */
   @Override
@@ -86,17 +93,20 @@ class SearchActivity : Activity() {
     recordStartTime()
     if (DBG) Log.d(TAG, "onCreate()")
     super.onCreate(savedInstanceState)
-    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
-      try {
-        val method = android.view.Window::class.java.getMethod("setWindowBlurBehindEnabled", java.lang.Boolean.TYPE)
-        method.invoke(getWindow(), true)
-      } catch (_: Throwable) {
-      }
+    // Draw edge to edge: the wallpaper is the backdrop. The search UI insets itself.
+    WindowCompat.setDecorFitsSystemWindows(getWindow(), false)
+    WindowCompat.getInsetsController(getWindow(), getWindow().decorView).apply {
+      // The backdrop is dimmed, so the system bar icons should be light.
+      isAppearanceLightStatusBars = false
+      isAppearanceLightNavigationBars = false
     }
+    mWallpaperBlur = WallpaperBlur(this)
 
-    // This forces the HTTP request to check the users domain to be
-    // sent as early as possible.
-    QsbApplication[this].searchBaseUrlHelper
+    // This forces the HTTP request to check the users domain to be sent as early as possible. It
+    // is only needed, and only done, when searching with Google.
+    if (SearchEngines.selected(settings!!).isGoogle) {
+      QsbApplication[this].searchBaseUrlHelper
+    }
     searchSource = QsbApplication[this].googleSource
     mSearchActivityView = setupContentView()
     if (config?.showScrollingResults() == true) {
@@ -126,6 +136,14 @@ class SearchActivity : Activity() {
         @Override
         override fun onClick(view: View?) {
           onVoiceSearchClicked()
+        }
+      }
+    )
+    mSearchActivityView?.setMoreButtonClickListener(
+      object : View.OnClickListener {
+        @Override
+        override fun onClick(view: View?) {
+          showOverflowMenu(view!!)
         }
       }
     )
@@ -256,6 +274,7 @@ class SearchActivity : Activity() {
   protected override fun onPause() {
     if (DBG) Log.d(TAG, "onPause()")
     mSearchActivityView?.onPause()
+    mWallpaperBlur?.stop()
     super.onPause()
   }
 
@@ -269,6 +288,10 @@ class SearchActivity : Activity() {
   protected override fun onResume() {
     if (DBG) Log.d(TAG, "onResume()")
     super.onResume()
+    // These can be changed in settings, which is another activity on top of this one.
+    settings?.let { mWallpaperBlur?.update(it.blurWallpaper, it.blurRadiusDp) }
+    mWallpaperBlur?.start()
+    mSearchActivityView?.setSearchHint(searchSource?.hint)
     updateSuggestionsBuffered()
     mSearchActivityView?.onResume()
     if (mTraceStartUp) Debug.stopMethodTracing()
@@ -284,7 +307,24 @@ class SearchActivity : Activity() {
 
   @Suppress("UNUSED_PARAMETER")
   fun createMenuItems(menu: Menu, showDisabled: Boolean) {
+    menuInflater.inflate(R.menu.settings, menu)
     qsbApplication.help.addHelpMenuItem(menu, ACTIVITY_HELP_CONTEXT)
+  }
+
+  private fun showOverflowMenu(anchor: View) {
+    val popup = PopupMenu(this, anchor)
+    createMenuItems(popup.menu, true)
+    // The help item carries its own intent, which the menu launches when this returns false.
+    popup.setOnMenuItemClickListener { item -> onOverflowItemSelected(item) }
+    popup.show()
+  }
+
+  private fun onOverflowItemSelected(item: MenuItem): Boolean {
+    if (item.itemId == R.id.menu_settings) {
+      launchIntent(Intent(this, SettingsActivity::class.java))
+      return true
+    }
+    return false
   }
 
   @Override

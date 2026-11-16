@@ -17,8 +17,6 @@
 package com.android.quicksearchbox.ui
 
 import android.content.Context
-import android.database.DataSetObserver
-import android.graphics.drawable.Drawable
 import android.text.Editable
 import android.text.TextUtils
 import android.text.TextWatcher
@@ -28,14 +26,15 @@ import android.view.KeyEvent
 import android.view.View
 import android.view.inputmethod.CompletionInfo
 import android.view.inputmethod.InputMethodManager
-import android.widget.AbsListView
-import android.widget.ImageButton
-import android.widget.ListAdapter
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.recyclerview.widget.RecyclerView
 import android.widget.RelativeLayout
 import android.widget.TextView
 import android.widget.TextView.OnEditorActionListener
 import com.android.quicksearchbox.*
 import com.android.quicksearchbox.R
+import com.google.android.material.button.MaterialButton
 import java.util.Arrays
 import kotlin.collections.ArrayList
 
@@ -44,12 +43,12 @@ abstract class SearchActivityView : RelativeLayout {
 
   // True if the query was empty on the previous call to updateQuery()
   @JvmField protected var mQueryWasEmpty = true
-  @JvmField protected var mQueryTextEmptyBg: Drawable? = null
-  protected var mQueryTextNotEmptyBg: Drawable? = null
-  @JvmField protected var mSuggestionsView: SuggestionsListView<ListAdapter?>? = null
-  @JvmField protected var mSuggestionsAdapter: SuggestionsAdapter<ListAdapter?>? = null
-  @JvmField protected var mSearchGoButton: ImageButton? = null
-  @JvmField protected var mVoiceSearchButton: ImageButton? = null
+  @JvmField protected var mSuggestionsView: SuggestionsListView<RecyclerView.Adapter<*>>? = null
+  @JvmField protected var mSuggestionsAdapter: SuggestionsAdapter<RecyclerView.Adapter<*>>? = null
+  @JvmField protected var mSearchGoButton: MaterialButton? = null
+  @JvmField protected var mVoiceSearchButton: MaterialButton? = null
+  @JvmField protected var mClearButton: MaterialButton? = null
+  @JvmField protected var mMoreButton: MaterialButton? = null
   @JvmField protected var mButtonsKeyListener: ButtonsKeyListener? = null
   private var mUpdateSuggestions = false
   private var mQueryListener: QueryListener? = null
@@ -66,27 +65,46 @@ abstract class SearchActivityView : RelativeLayout {
 
   @Override
   protected override fun onFinishInflate() {
+    super.onFinishInflate()
     mQueryTextView = findViewById(R.id.search_src_text) as QueryTextView?
-    mSuggestionsView = findViewById(R.id.suggestions) as SuggestionsView?
-    mSuggestionsView!!.setOnScrollListener(InputMethodCloser() as AbsListView.OnScrollListener?)
-    mSuggestionsView!!.setOnKeyListener(SuggestionsViewKeyListener())
-    mSuggestionsView!!.setOnFocusChangeListener(SuggestListFocusListener())
+    val suggestionsView = findViewById<SuggestionsView>(R.id.suggestions)
+    mSuggestionsView = suggestionsView
+    suggestionsView.addOnScrollListener(InputMethodCloser())
+    suggestionsView.setOnKeyListener(SuggestionsViewKeyListener())
+    suggestionsView.setOnFocusChangeListener(SuggestListFocusListener())
+    // Tapping the backdrop, i.e. anywhere outside the search bar and suggestions, closes the UI.
+    suggestionsView.setBackdropClickListener { v -> mExitClickListener?.onClick(v) }
+    setOnClickListener { v -> mExitClickListener?.onClick(v) }
     mSuggestionsAdapter = createSuggestionsAdapter()
     // TODO: why do we need focus listeners both on the SuggestionsView and the individual
     // suggestions?
     mSuggestionsAdapter!!.setOnFocusChangeListener(SuggestListFocusListener())
-    mSearchGoButton = findViewById(R.id.search_go_btn) as ImageButton?
-    mVoiceSearchButton = findViewById(R.id.search_voice_btn) as ImageButton?
-    mVoiceSearchButton?.setImageDrawable(voiceSearchIcon)
+    mSearchGoButton = findViewById<MaterialButton>(R.id.search_go_btn)
+    mVoiceSearchButton = findViewById<MaterialButton>(R.id.search_voice_btn)
+    mClearButton = findViewById<MaterialButton>(R.id.search_clear_btn)
+    mMoreButton = findViewById<MaterialButton>(R.id.search_more_btn)
     mQueryTextView?.addTextChangedListener(SearchTextWatcher())
     mQueryTextView?.setOnEditorActionListener(QueryTextEditorActionListener())
     mQueryTextView?.setOnFocusChangeListener(QueryTextViewFocusListener())
-    mQueryTextEmptyBg = mQueryTextView?.getBackground()
     mSearchGoButton?.setOnClickListener(SearchGoButtonClickListener())
+    mClearButton?.setOnClickListener { mQueryTextView?.setText("") }
     mButtonsKeyListener = ButtonsKeyListener()
     mSearchGoButton?.setOnKeyListener(mButtonsKeyListener)
     mVoiceSearchButton?.setOnKeyListener(mButtonsKeyListener)
+    mClearButton?.setOnKeyListener(mButtonsKeyListener)
     mUpdateSuggestions = true
+
+    // The window is edge-to-edge: keep the search UI clear of the system bars, display cutout and
+    // the input method.
+    ViewCompat.setOnApplyWindowInsetsListener(this) { view, insets ->
+      val bars =
+        insets.getInsets(
+          WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+        )
+      val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
+      view.setPadding(bars.left, bars.top, bars.right, maxOf(bars.bottom, ime.bottom))
+      insets
+    }
   }
 
   abstract fun onResume()
@@ -96,7 +114,7 @@ abstract class SearchActivityView : RelativeLayout {
   }
 
   fun start() {
-    mSuggestionsAdapter?.listAdapter?.registerDataSetObserver(SuggestionsObserver())
+    mSuggestionsAdapter?.listAdapter?.registerAdapterDataObserver(SuggestionsObserver())
     mSuggestionsView!!.setSuggestionsAdapter(mSuggestionsAdapter)
   }
 
@@ -108,12 +126,10 @@ abstract class SearchActivityView : RelativeLayout {
   // the SearchActivityView should not depend on QsbApplication.
   protected val qsbApplication: QsbApplication
     get() = QsbApplication[getContext()]
-  protected val voiceSearchIcon: Drawable
-    get() = getResources().getDrawable(R.drawable.ic_btn_speak_now, null)
   protected val voiceSearch: VoiceSearch?
     get() = qsbApplication.voiceSearch
 
-  protected fun createSuggestionsAdapter(): SuggestionsAdapter<ListAdapter?> {
+  protected fun createSuggestionsAdapter(): SuggestionsAdapter<RecyclerView.Adapter<*>> {
     return DelayingSuggestionsAdapter(SuggestionsListAdapter(qsbApplication.suggestionViewFactory))
   }
 
@@ -133,6 +149,16 @@ abstract class SearchActivityView : RelativeLayout {
     if (mVoiceSearchButton != null) {
       mVoiceSearchButton?.setOnClickListener(listener)
     }
+  }
+
+  /** Sets the listener for the overflow button, which is given the button to anchor a menu on. */
+  fun setMoreButtonClickListener(listener: View.OnClickListener?) {
+    mMoreButton?.setOnClickListener(listener)
+  }
+
+  /** Sets the hint shown in the empty query box, e.g. the name of the search provider. */
+  fun setSearchHint(hint: CharSequence?) {
+    mQueryTextView?.hint = hint
   }
 
   fun setSuggestionClickListener(listener: SuggestionClickListener?) {
@@ -203,26 +229,12 @@ abstract class SearchActivityView : RelativeLayout {
   }
 
   protected fun updateUi(queryEmpty: Boolean = isQueryEmpty) {
-    updateQueryTextView(queryEmpty)
-    updateSearchGoButton(queryEmpty)
+    updateClearButton(queryEmpty)
     updateVoiceSearchButton(queryEmpty)
   }
 
-  protected fun updateQueryTextView(queryEmpty: Boolean) {
-    if (queryEmpty) {
-      mQueryTextView?.setBackground(mQueryTextEmptyBg)
-      mQueryTextView?.setHint(null)
-    } else {
-      mQueryTextView?.setBackgroundResource(R.drawable.textfield_search)
-    }
-  }
-
-  private fun updateSearchGoButton(queryEmpty: Boolean) {
-    if (queryEmpty) {
-      mSearchGoButton?.setVisibility(View.GONE)
-    } else {
-      mSearchGoButton?.setVisibility(View.VISIBLE)
-    }
+  private fun updateClearButton(queryEmpty: Boolean) {
+    mClearButton?.visibility = if (queryEmpty) View.GONE else View.VISIBLE
   }
 
   protected fun updateVoiceSearchButton(queryEmpty: Boolean) {
@@ -319,7 +331,7 @@ abstract class SearchActivityView : RelativeLayout {
         keyCode == KeyEvent.KEYCODE_SEARCH ||
         keyCode == KeyEvent.KEYCODE_DPAD_CENTER
     ) {
-      if (adapter != null) {
+      if (adapter != null && suggestionId >= 0) {
         adapter.onSuggestionClicked(suggestionId)
         true
       } else {
@@ -361,7 +373,7 @@ abstract class SearchActivityView : RelativeLayout {
     @Override
     override fun onKey(v: View, keyCode: Int, event: KeyEvent): Boolean {
       if (event.getAction() == KeyEvent.ACTION_DOWN && v is SuggestionsListView<*>) {
-        val listView = v as SuggestionsListView<*>
+        val listView: SuggestionsListView<*> = v
         if (
           onSuggestionKeyDown(
             listView.getSuggestionsAdapter(),
@@ -377,18 +389,12 @@ abstract class SearchActivityView : RelativeLayout {
     }
   }
 
-  private inner class InputMethodCloser : AbsListView.OnScrollListener {
+  private inner class InputMethodCloser : RecyclerView.OnScrollListener() {
     @Override
-    override fun onScroll(
-      view: AbsListView?,
-      firstVisibleItem: Int,
-      visibleItemCount: Int,
-      totalItemCount: Int
-    ) {}
-
-    @Override
-    override fun onScrollStateChanged(view: AbsListView?, scrollState: Int) {
-      considerHidingInputMethod()
+    override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
+      if (newState == RecyclerView.SCROLL_STATE_DRAGGING) {
+        considerHidingInputMethod()
+      }
     }
   }
 
@@ -471,7 +477,7 @@ abstract class SearchActivityView : RelativeLayout {
     }
   }
 
-  protected inner class SuggestionsObserver : DataSetObserver() {
+  protected inner class SuggestionsObserver : RecyclerView.AdapterDataObserver() {
     @Override
     override fun onChanged() {
       onSuggestionsChanged()
@@ -484,17 +490,6 @@ abstract class SearchActivityView : RelativeLayout {
 
   interface SearchClickListener {
     fun onSearchClicked(method: Int): Boolean
-  }
-
-  private inner class CloseClickListener : OnClickListener {
-    @Override
-    override fun onClick(v: View?) {
-      if (!isQueryEmpty) {
-        mQueryTextView?.setText("")
-      } else {
-        mExitClickListener?.onClick(v)
-      }
-    }
   }
 
   companion object {

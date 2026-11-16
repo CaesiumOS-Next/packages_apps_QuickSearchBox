@@ -13,21 +13,24 @@
      See the License for the specific language governing permissions and
      limitations under the License.
 -->
-
 <resources>
 
-  <dimen name="suggestion_group_spacing">28dip</dimen>
+    <!-- Size of the text of a suggestion. -->
+    <dimen name="suggestion_text1_size">16sp</dimen>
+    <dimen name="suggestion_icon_size">40dp</dimen>
 
-  <!-- The height of suggestions views. -->
-  <dimen name="suggestion_view_height">64dip</dimen>
+    <!-- Suggestions are a segmented list: large corners on the outside of the list, small ones
+         where two suggestions meet. -->
+    <dimen name="suggestion_gap">2dp</dimen>
+    <dimen name="suggestion_corner_outer">24dp</dimen>
+    <dimen name="suggestion_corner_inner">6dp</dimen>
 
-  <dimen name="suggestion_icon_size">48dip</dimen>
+    <!-- The same for the groups of settings. -->
+    <dimen name="settings_gap">2dp</dimen>
+    <dimen name="settings_corner_outer">28dp</dimen>
+    <dimen name="settings_corner_inner">6dp</dimen>
 
-  <dimen name="suggestion_text1_size">16sp</dimen>
-  <dimen name="suggestion_text2_size">13sp</dimen>
-
-  <dimen name="suggestion_text2_height">28dip</dimen>
-  <dimen name="m3_expressive_corner_radius">28dp</dimen>
-  <dimen name="m3_expressive_search_height">64dp</dimen>
+    <!-- Space left at the sides of the search bar, suggestions and settings. -->
+    <dimen name="screen_horizontal_margin">16dp</dimen>
 
 </resources>

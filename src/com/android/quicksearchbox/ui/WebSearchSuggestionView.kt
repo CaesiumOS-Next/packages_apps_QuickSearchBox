@@ -24,26 +24,26 @@ import com.android.quicksearchbox.QsbApplication
 import com.android.quicksearchbox.R
 import com.android.quicksearchbox.Suggestion
 import com.android.quicksearchbox.SuggestionFormatter
+import com.google.android.material.button.MaterialButton
 
 /** View for web search suggestions. */
-class WebSearchSuggestionView(context: Context?, attrs: AttributeSet?) :
+class WebSearchSuggestionView(context: Context, attrs: AttributeSet?) :
   BaseSuggestionView(context, attrs) {
-  private val mSuggestionFormatter: SuggestionFormatter?
+  private val mSuggestionFormatter: SuggestionFormatter? =
+    QsbApplication[context].suggestionFormatter
+
+  /** Button that copies the suggestion into the query box so that it can be refined. */
+  private var mRefineButton: MaterialButton? = null
 
   @Override
   override fun onFinishInflate() {
     super.onFinishInflate()
-    val keyListener: WebSearchSuggestionView.KeyListener = KeyListener()
+    val keyListener: View.OnKeyListener = KeyListener()
     setOnKeyListener(keyListener)
-    mIcon2?.setOnKeyListener(keyListener)
-    mIcon2?.setOnClickListener(
-      object : OnClickListener {
-        override fun onClick(v: View?) {
-          onSuggestionQueryRefineClicked()
-        }
-      }
-    )
-    mIcon2?.setFocusable(true)
+    mRefineButton = findViewById<MaterialButton>(R.id.suggestion_refine_btn)
+    mRefineButton?.setOnKeyListener(keyListener)
+    mRefineButton?.setOnClickListener { onSuggestionQueryRefineClicked() }
+    mRefineButton?.isFocusable = true
   }
 
   @Override
@@ -57,19 +57,21 @@ class WebSearchSuggestionView(context: Context?, attrs: AttributeSet?) :
   private fun setIsHistorySuggestion(isHistory: Boolean?) {
     if (isHistory == true) {
       mIcon1?.setImageResource(R.drawable.ic_history_suggestion)
-      mIcon1?.setVisibility(VISIBLE)
+      mIcon1?.visibility = VISIBLE
     } else {
-      mIcon1?.setVisibility(INVISIBLE)
+      mIcon1?.setImageResource(R.drawable.ic_search)
+      mIcon1?.visibility = VISIBLE
     }
   }
 
   private inner class KeyListener : View.OnKeyListener {
     override fun onKey(v: View, keyCode: Int, event: KeyEvent): Boolean {
       var consumed = false
-      if (event.getAction() == KeyEvent.ACTION_DOWN) {
-        if (keyCode == KeyEvent.KEYCODE_DPAD_RIGHT && v !== mIcon2) {
-          consumed = mIcon2!!.requestFocus()
-        } else if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT && v === mIcon2) {
+      val refine = mRefineButton
+      if (refine != null && event.action == KeyEvent.ACTION_DOWN) {
+        if (keyCode == KeyEvent.KEYCODE_DPAD_RIGHT && v !== refine) {
+          consumed = refine.requestFocus()
+        } else if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT && v === refine) {
           consumed = requestFocus()
         }
       }
@@ -77,13 +79,7 @@ class WebSearchSuggestionView(context: Context?, attrs: AttributeSet?) :
     }
   }
 
-  class Factory(context: Context?) :
-    SuggestionViewInflater(
-      VIEW_ID,
-      WebSearchSuggestionView::class.java,
-      R.layout.web_search_suggestion,
-      context
-    ) {
+  class Factory : SuggestionViewInflater(VIEW_ID, R.layout.web_search_suggestion) {
     @Override
     override fun canCreateView(suggestion: Suggestion?): Boolean {
       return suggestion!!.isWebSearchSuggestion
@@ -92,9 +88,5 @@ class WebSearchSuggestionView(context: Context?, attrs: AttributeSet?) :
 
   companion object {
     private const val VIEW_ID = "web_search"
-  }
-
-  init {
-    mSuggestionFormatter = QsbApplication[context].suggestionFormatter
   }
 }

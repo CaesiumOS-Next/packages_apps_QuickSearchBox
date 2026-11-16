@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Copyright (C) 2009 The Android Open Source Project
+<!-- Copyright (C) 2010 The Android Open Source Project
 
      Licensed under the Apache License, Version 2.0 (the "License");
      you may not use this file except in compliance with the License.
@@ -13,60 +13,13 @@
      See the License for the specific language governing permissions and
      limitations under the License.
 -->
-
 <resources>
 
-    <style name="Suggestion">
-        <item name="android:layout_width">match_parent</item>
-        <item name="android:background">@drawable/suggestion_background</item>
-        <item name="android:layout_height">@dimen/suggestion_view_height</item>
-    </style>
-
-    <style name="FocusingSuggestion" parent="Suggestion">
-        <item name="android:background">@drawable/highlighting_suggestion_background</item>
-        <item name="android:focusable">true</item>
-    </style>
-
+    <!-- Text appearances for the spans that format suggestion text, see TextAppearanceFactory. -->
     <style name="SuggestionText1">
         <item name="android:textStyle">normal</item>
-        <item name="android:textColor">?android:attr/textColorPrimary</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
         <item name="android:textSize">@dimen/suggestion_text1_size</item>
-        <item name="android:singleLine">true</item>
-        <item name="android:layout_centerVertical">true</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:layout_width">match_parent</item>
-        <item name="android:paddingLeft">8dip</item>
-        <item name="android:paddingRight">2dip</item>
-        <item name="android:gravity">left|center_vertical</item>
-    </style>
-
-    <style name="SuggestionText2">
-        <item name="android:textStyle">normal</item>
-        <item name="android:textColor">?android:attr/textColorSecondary</item>
-        <item name="android:textSize">@dimen/suggestion_text2_size</item>
-        <item name="android:singleLine">true</item>
-        <item name="android:layout_height">@dimen/suggestion_text2_height</item>
-        <item name="android:layout_width">match_parent</item>
-        <item name="android:paddingLeft">8dip</item>
-        <item name="android:paddingBottom">4dip</item>
-        <item name="android:paddingRight">2dip</item>
-        <item name="android:gravity">left|top</item>
-    </style>
-
-    <style name="SuggestionIcon1">
-        <item name="android:layout_height">@dimen/suggestion_icon_size</item>
-        <item name="android:layout_width">@dimen/suggestion_icon_size</item>
-        <item name="android:paddingLeft">2dip</item>
-        <item name="android:paddingTop">2dip</item>
-        <item name="android:paddingBottom">2dip</item>
-    </style>
-
-    <style name="WebSuggestionIcon1" parent="@style/SuggestionIcon1">
-    </style>
-
-    <style name="SuggestionIcon2">
-        <item name="android:layout_height">@dimen/suggestion_icon_size</item>
-        <item name="android:layout_width">@dimen/suggestion_icon_size</item>
     </style>
 
     <style name="SuggestionText1.Query" parent="@style/SuggestionText1">
@@ -76,9 +29,64 @@
         <item name="android:textStyle">bold</item>
     </style>
 
-    <style name="Animation.SelectSearchSource" parent="@android:style/Animation">
-        <item name="android:windowEnterAnimation">@anim/corpus_selector_open</item>
-        <item name="android:windowExitAnimation">@anim/corpus_selector_close</item>
+    <!-- Search bar: a pill-shaped, elevated surface. -->
+    <style name="Widget.QuickSearchBox.SearchBar" parent="@style/Widget.Material3.CardView.Filled">
+        <item name="cardBackgroundColor">?attr/colorSurfaceContainerHigh</item>
+        <item name="cardElevation">6dp</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.Material3.Corner.Full</item>
+        <item name="rippleColor">@android:color/transparent</item>
+        <!-- Swallow taps on the bar so that they don't count as taps on the backdrop. -->
+        <item name="android:clickable">true</item>
+    </style>
+
+    <!-- The editable text of the search bar. -->
+    <style name="Widget.QuickSearchBox.QueryText">
+        <item name="android:background">@null</item>
+        <item name="android:textAppearance">?attr/textAppearanceBodyLarge</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+        <item name="android:textColorHint">?attr/colorOnSurfaceVariant</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:paddingStart">4dp</item>
+        <item name="android:paddingEnd">4dp</item>
+        <item name="android:gravity">center_vertical|start</item>
+        <item name="android:singleLine">true</item>
+        <item name="android:ellipsize">end</item>
+    </style>
+
+    <!-- One suggestion. Neighbouring suggestions form a segmented list, see BaseSuggestionView. -->
+    <style name="Widget.QuickSearchBox.SuggestionCard" parent="@style/Widget.Material3.CardView.Filled">
+        <item name="cardBackgroundColor">?attr/colorSurfaceContainer</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.Material3.Corner.Large</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+    </style>
+
+    <style name="TextAppearance.QuickSearchBox.SuggestionPrimary" parent="@style/TextAppearance.Material3.BodyLarge">
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+
+    <style name="TextAppearance.QuickSearchBox.SuggestionSecondary" parent="@style/TextAppearance.Material3.BodyMedium">
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
+    </style>
+
+    <!-- Settings. -->
+    <style name="Widget.QuickSearchBox.SettingsCard" parent="@style/Widget.Material3.CardView.Filled">
+        <item name="cardBackgroundColor">?attr/colorSurfaceContainer</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.Material3.Corner.Large</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+    </style>
+
+    <style name="TextAppearance.QuickSearchBox.SettingsHeader" parent="@style/TextAppearance.Material3.LabelLarge">
+        <item name="android:textColor">?attr/colorPrimary</item>
+    </style>
+
+    <style name="TextAppearance.QuickSearchBox.SettingsTitle" parent="@style/TextAppearance.Material3.TitleMedium">
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+
+    <style name="TextAppearance.QuickSearchBox.SettingsSummary" parent="@style/TextAppearance.Material3.BodyMedium">
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
     </style>
 
 </resources>

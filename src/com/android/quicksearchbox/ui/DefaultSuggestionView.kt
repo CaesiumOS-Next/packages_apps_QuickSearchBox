@@ -40,19 +40,11 @@ import com.android.quicksearchbox.util.NowOrLater
  * View for the items in the suggestions list. This includes promoted suggestions, sources, and
  * suggestions under each source.
  */
-class DefaultSuggestionView : BaseSuggestionView {
+class DefaultSuggestionView(context: Context, attrs: AttributeSet?) :
+  BaseSuggestionView(context, attrs) {
   private val TAG = "QSB.DefaultSuggestionView"
   private var mAsyncIcon1: DefaultSuggestionView.AsyncIcon? = null
   private var mAsyncIcon2: DefaultSuggestionView.AsyncIcon? = null
-
-  constructor(
-    context: Context?,
-    attrs: AttributeSet?,
-    defStyle: Int
-  ) : super(context, attrs, defStyle)
-
-  constructor(context: Context?, attrs: AttributeSet?) : super(context, attrs)
-  constructor(context: Context?) : super(context)
 
   @Override
   override fun onFinishInflate() {
@@ -112,7 +104,7 @@ class DefaultSuggestionView : BaseSuggestionView {
 
   private fun formatUrl(url: CharSequence): CharSequence {
     val text = SpannableString(url)
-    val colors: ColorStateList = getResources().getColorStateList(R.color.url_text, null)
+    val colors: ColorStateList = context.getColorStateList(R.color.url_text)
     text.setSpan(
       TextAppearanceSpan(null, 0, 0, colors, null),
       0,
@@ -221,13 +213,7 @@ class DefaultSuggestionView : BaseSuggestionView {
     }
   }
 
-  class Factory(context: Context?) :
-    SuggestionViewInflater(
-      VIEW_ID,
-      DefaultSuggestionView::class.java,
-      R.layout.suggestion,
-      context
-    )
+  class Factory : SuggestionViewInflater(VIEW_ID, R.layout.suggestion)
 
   companion object {
     private const val DBG = false

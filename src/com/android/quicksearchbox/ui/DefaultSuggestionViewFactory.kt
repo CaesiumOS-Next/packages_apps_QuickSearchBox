@@ -16,53 +16,44 @@
 
 package com.android.quicksearchbox.ui
 
-import android.content.Context
 import android.view.View
 import android.view.ViewGroup
 import com.android.quicksearchbox.Suggestion
-import com.android.quicksearchbox.SuggestionCursor
 import java.util.LinkedList
 
-/** Suggestion view factory for Google suggestions. */
-class DefaultSuggestionViewFactory(context: Context?) : SuggestionViewFactory {
+/** Suggestion view factory for web search suggestions. */
+class DefaultSuggestionViewFactory : SuggestionViewFactory {
   private val mFactories: LinkedList<SuggestionViewFactory> = LinkedList<SuggestionViewFactory>()
-  private val mDefaultFactory: SuggestionViewFactory
+  private val mDefaultFactory: SuggestionViewFactory = DefaultSuggestionView.Factory()
   private var mViewTypes: HashSet<String>? = null
 
-  /** Must only be called from the constructor */
-  protected fun addFactory(factory: SuggestionViewFactory) {
-    mFactories.addFirst(factory)
+  init {
+    mFactories.addFirst(WebSearchSuggestionView.Factory())
   }
 
-  @get:Override
   override val suggestionViewTypes: Collection<String>
     get() {
-      if (mViewTypes == null) {
-        mViewTypes = hashSetOf()
-        mViewTypes?.addAll(mDefaultFactory.suggestionViewTypes)
+      var types = mViewTypes
+      if (types == null) {
+        types = hashSetOf()
+        types.addAll(mDefaultFactory.suggestionViewTypes)
         for (factory in mFactories) {
-          mViewTypes?.addAll(factory.suggestionViewTypes)
+          types.addAll(factory.suggestionViewTypes)
         }
+        mViewTypes = types
       }
-      return mViewTypes as Collection<String>
+      return types
     }
 
-  @Override
-  override fun getView(
-    suggestion: SuggestionCursor?,
-    userQuery: String?,
-    convertView: View?,
-    parent: ViewGroup?
-  ): View? {
+  override fun createView(viewType: String, parent: ViewGroup): View {
     for (factory in mFactories) {
-      if (factory.canCreateView(suggestion)) {
-        return factory.getView(suggestion, userQuery, convertView, parent)
+      if (factory.suggestionViewTypes.contains(viewType)) {
+        return factory.createView(viewType, parent)
       }
     }
-    return mDefaultFactory.getView(suggestion, userQuery, convertView, parent)
+    return mDefaultFactory.createView(viewType, parent)
   }
 
-  @Override
   override fun getViewType(suggestion: Suggestion?): String {
     for (factory in mFactories) {
       if (factory.canCreateView(suggestion)) {
@@ -72,13 +63,7 @@ class DefaultSuggestionViewFactory(context: Context?) : SuggestionViewFactory {
     return mDefaultFactory.getViewType(suggestion)!!
   }
 
-  @Override
   override fun canCreateView(suggestion: Suggestion?): Boolean {
     return true
-  }
-
-  init {
-    mDefaultFactory = DefaultSuggestionView.Factory(context)
-    addFactory(WebSearchSuggestionView.Factory(context))
   }
 }

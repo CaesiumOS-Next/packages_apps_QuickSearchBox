@@ -16,10 +16,9 @@
 
 package com.android.quicksearchbox.ui
 
-import android.view.View
 import android.view.ViewGroup
+import android.view.View
 import com.android.quicksearchbox.Suggestion
-import com.android.quicksearchbox.SuggestionCursor
 
 /** Factory interface for suggestion views. */
 interface SuggestionViewFactory {
@@ -34,25 +33,19 @@ interface SuggestionViewFactory {
 
   /**
    * Returns the view type to be used for displaying the given suggestion. This MUST correspond to
-   * one of the view types returned by [.getSuggestionViewTypes].
+   * one of the view types returned by [suggestionViewTypes].
    */
   fun getViewType(suggestion: Suggestion?): String?
 
   /**
-   * Gets a view corresponding to the current suggestion in the given cursor.
+   * Creates a new, empty view of the given type. The view is a [SuggestionView], which the caller
+   * binds to a suggestion with [SuggestionView.bindAsSuggestion].
    *
-   * @param convertView The old view to reuse, if possible. Note: You should check that this view is
-   * non-null and of an appropriate type before using. If it is not possible to convert this view to
-   * display the correct data, this method can create a new view.
-   * @param parent The parent that this view will eventually be attached to
-   * @return A View corresponding to the data within this suggestion.
+   * @param viewType One of [suggestionViewTypes].
+   * @param parent The parent that this view will eventually be attached to. Used for its context
+   * (and so its theme) and for resolving layout parameters.
    */
-  fun getView(
-    suggestion: SuggestionCursor?,
-    userQuery: String?,
-    convertView: View?,
-    parent: ViewGroup?
-  ): View?
+  fun createView(viewType: String, parent: ViewGroup): View
 
   /** Checks whether this factory can create views for the given suggestion. */
   fun canCreateView(suggestion: Suggestion?): Boolean

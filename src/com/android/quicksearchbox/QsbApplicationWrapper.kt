@@ -16,10 +16,18 @@
 package com.android.quicksearchbox
 
 import android.app.Application
+import com.google.android.material.color.DynamicColors
 
 class QsbApplicationWrapper : Application() {
 
   private var mApp: QsbApplication? = null
+
+  @Override
+  override fun onCreate() {
+    super.onCreate()
+    // Use the user's wallpaper-derived Material You colors where the device supports them.
+    DynamicColors.applyToActivitiesIfAvailable(this)
+  }
 
   @Override
   override fun onTerminate() {

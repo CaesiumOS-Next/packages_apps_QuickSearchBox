@@ -19,7 +19,7 @@
 
     <original-package android:name="com.android.quicksearchbox" />
 
-    <uses-sdk android:minSdkVersion="8" android:targetSdkVersion="30" />
+    <uses-sdk android:minSdkVersion="31" android:targetSdkVersion="36" />
 
     <uses-permission android:name="android.permission.GLOBAL_SEARCH" />
 
@@ -55,13 +55,20 @@
                 <action android:name="android.search.action.GLOBAL_SEARCH" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
-            <intent-filter>
-                <action android:name="android.search.action.GLOBAL_SEARCH" />
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
             <meta-data android:name="com.android.launcher.toolbar_icon" android:resource="@drawable/ic_google_logo_normal" />
         </activity>
 
+        <!-- Settings: search provider, suggestions and the wallpaper backdrop. -->
+        <activity android:name=".settings.SettingsActivity"
+                  android:label="@string/menu_settings"
+                  android:exported="true"
+                  android:theme="@style/Theme.QuickSearchBox.Settings">
+            <!-- Lets the system open these settings, e.g. from the app info screen. -->
+            <intent-filter>
+                <action android:name="android.intent.action.APPLICATION_PREFERENCES" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
         <receiver android:name=".SearchWidgetProvider"
                   android:exported="true"
                   android:label="@string/app_name">
@@ -72,8 +79,8 @@
         </receiver>
 
         <activity android:name=".google.GoogleSearch"
-                android:label="@string/google_search_label"
-                android:icon="@mipmap/google_icon"
+                android:label="@string/app_name"
+                android:icon="@mipmap/search_app_icon"
                 android:theme="@android:style/Theme.NoDisplay"
                 android:exported="true"
                 android:excludeFromRecents="true">
@@ -86,7 +93,7 @@
         </activity>
 
         <provider android:name=".google.GoogleSuggestionProvider"
-            android:label="@string/google_search_label"
+            android:label="@string/app_name"
             android:authorities="com.android.quicksearchbox.google"
             android:exported="true" />
 

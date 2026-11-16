@@ -18,6 +18,9 @@ package com.android.quicksearchbox;
 import android.content.Intent;
 import android.view.Menu;
 
+import com.android.quicksearchbox.engines.SearchEngine;
+import com.android.quicksearchbox.engines.SearchEngines;
+
 /**
  * Mock implementation of {@link SearchSettings}.
  */
@@ -60,6 +63,46 @@ public class MockSearchSettings implements SearchSettings {
     }
 
     public void setSearchBaseDomain(String searchBaseUrl) {
+        // Do nothing.
+    }
+
+    public String getSearchEngineId() {
+        return SearchEngines.GOOGLE_ID;
+    }
+
+    public void setSearchEngineId(String id) {
+        // Do nothing.
+    }
+
+    public SearchEngine getCustomSearchEngine() {
+        return null;
+    }
+
+    public void setCustomSearchEngine(SearchEngine engine) {
+        // Do nothing.
+    }
+
+    public boolean getShowWebSuggestions() {
+        return true;
+    }
+
+    public void setShowWebSuggestions(boolean show) {
+        // Do nothing.
+    }
+
+    public boolean getBlurWallpaper() {
+        return true;
+    }
+
+    public void setBlurWallpaper(boolean blur) {
+        // Do nothing.
+    }
+
+    public int getBlurRadiusDp() {
+        return 32;
+    }
+
+    public void setBlurRadiusDp(int radiusDp) {
         // Do nothing.
     }
 

@@ -34,6 +34,7 @@ protected constructor(private val mViewFactory: SuggestionViewFactory) : Suggest
   var currentSuggestions: SuggestionCursor? = null
     private set
   private val mViewTypeMap: HashMap<String, Int>
+  private val mViewTypeNames: ArrayList<String> = ArrayList()
   private var mSuggestions: Suggestions? = null
   private var mSuggestionClickListener: SuggestionClickListener? = null
   private var mOnFocusChangeListener: OnFocusChangeListener? = null
@@ -115,25 +116,28 @@ protected constructor(private val mViewFactory: SuggestionViewFactory) : Suggest
   protected val suggestionViewTypeCount: Int
     get() = mViewTypeMap.size
 
-  protected fun getView(
+  /** Creates an empty suggestion view for a view type returned by [getSuggestionViewType]. */
+  protected fun createSuggestionView(viewType: Int, parent: ViewGroup): View {
+    return mViewFactory.createView(mViewTypeNames[viewType], parent)
+  }
+
+  /** Binds a view made by [createSuggestionView] to the suggestion at the given position. */
+  protected fun bindSuggestionView(
+    view: View,
     suggestions: SuggestionCursor?,
     position: Int,
-    suggestionId: Long,
-    convertView: View?,
-    parent: ViewGroup?
-  ): View? {
+    suggestionId: Long
+  ) {
     suggestions?.moveTo(position)
-    val v: View? = mViewFactory.getView(suggestions, suggestions?.userQuery, convertView, parent)
-    if (v is SuggestionView) {
-      (v as SuggestionView?)!!.bindAdapter(this, suggestionId)
+    if (view is SuggestionView) {
+      view.bindAsSuggestion(suggestions, suggestions?.userQuery)
+      view.bindAdapter(this, suggestionId)
     } else {
-      val l = SuggestionViewClickListener(suggestionId)
-      v?.setOnClickListener(l)
+      view.setOnClickListener(SuggestionViewClickListener(suggestionId))
     }
     if (mOnFocusChangeListener != null) {
-      v?.setOnFocusChangeListener(mOnFocusChangeListener)
+      view.setOnFocusChangeListener(mOnFocusChangeListener)
     }
-    return v
   }
 
   protected fun onSuggestionsChanged() {
@@ -215,6 +219,7 @@ protected constructor(private val mViewFactory: SuggestionViewFactory) : Suggest
     for (viewType in mViewFactory.suggestionViewTypes) {
       if (!mViewTypeMap.containsKey(viewType)) {
         mViewTypeMap.put(viewType, mViewTypeMap.size)
+        mViewTypeNames.add(viewType)
       }
     }
   }

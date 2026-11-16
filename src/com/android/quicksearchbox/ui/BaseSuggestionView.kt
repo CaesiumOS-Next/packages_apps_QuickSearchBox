@@ -21,47 +21,69 @@ import android.text.TextUtils
 import android.util.AttributeSet
 import android.view.View
 import android.widget.ImageView
-import android.widget.RelativeLayout
 import android.widget.TextView
 import com.android.quicksearchbox.R
 import com.android.quicksearchbox.Suggestion
+import com.google.android.material.card.MaterialCardView
 
-/** Base class for suggestion views. */
-abstract class BaseSuggestionView : RelativeLayout, SuggestionView {
+/**
+ * Base class for suggestion views.
+ *
+ * Each suggestion is a Material card. Consecutive suggestions form a segmented list in the Material
+ * 3 Expressive style: large corners on the outside of the group, small corners between neighbours.
+ */
+abstract class BaseSuggestionView(context: Context, attrs: AttributeSet?) :
+  MaterialCardView(context, attrs), SuggestionView {
   @JvmField protected var mText1: TextView? = null
   @JvmField protected var mText2: TextView? = null
   @JvmField protected var mIcon1: ImageView? = null
   @JvmField protected var mIcon2: ImageView? = null
   private var mSuggestionId: Long = 0
   private var mAdapter: SuggestionsAdapter<*>? = null
-
-  constructor(
-    context: Context?,
-    attrs: AttributeSet?,
-    defStyle: Int
-  ) : super(context, attrs, defStyle)
-
-  constructor(context: Context?, attrs: AttributeSet?) : super(context, attrs)
-  constructor(context: Context?) : super(context)
+  private var mSegmentState = SEGMENT_UNSET
 
   @Override
   protected override fun onFinishInflate() {
     super.onFinishInflate()
-    mText1 = findViewById(R.id.text1) as TextView?
-    mText2 = findViewById(R.id.text2) as TextView?
-    mIcon1 = findViewById(R.id.icon1) as ImageView?
-    mIcon2 = findViewById(R.id.icon2) as ImageView?
+    mText1 = findViewById<TextView>(R.id.text1)
+    mText2 = findViewById<TextView>(R.id.text2)
+    mIcon1 = findViewById<ImageView>(R.id.icon1)
+    mIcon2 = findViewById<ImageView>(R.id.icon2)
   }
 
   @Override
   override fun bindAsSuggestion(suggestion: Suggestion?, userQuery: String?) {
-    setOnClickListener(ClickListener())
+    setOnClickListener { onSuggestionClicked() }
   }
 
   @Override
   override fun bindAdapter(adapter: SuggestionsAdapter<*>?, position: Long) {
     mAdapter = adapter
     mSuggestionId = position
+  }
+
+  /**
+   * Shapes this card for its place in the list.
+   *
+   * @param position Position of this suggestion in the list.
+   * @param count Number of suggestions in the list.
+   */
+  fun setSegment(position: Int, count: Int) {
+    val first = position == 0
+    val last = position == count - 1
+    val state = (if (first) SEGMENT_FIRST else 0) or (if (last) SEGMENT_LAST else 0)
+    if (state == mSegmentState) return
+    mSegmentState = state
+    val outer = resources.getDimension(R.dimen.suggestion_corner_outer)
+    val inner = resources.getDimension(R.dimen.suggestion_corner_inner)
+    shapeAppearanceModel =
+      shapeAppearanceModel
+        .toBuilder()
+        .setTopLeftCornerSize(if (first) outer else inner)
+        .setTopRightCornerSize(if (first) outer else inner)
+        .setBottomLeftCornerSize(if (last) outer else inner)
+        .setBottomRightCornerSize(if (last) outer else inner)
+        .build()
   }
 
   protected fun isFromHistory(suggestion: Suggestion?): Boolean {
@@ -77,28 +99,23 @@ abstract class BaseSuggestionView : RelativeLayout, SuggestionView {
   protected fun setText2(text: CharSequence?) {
     mText2?.setText(text)
     if (TextUtils.isEmpty(text)) {
-      mText2?.setVisibility(GONE)
+      mText2?.setVisibility(View.GONE)
     } else {
-      mText2?.setVisibility(VISIBLE)
+      mText2?.setVisibility(View.VISIBLE)
     }
   }
 
   protected fun onSuggestionClicked() {
-    if (mAdapter != null) {
-      mAdapter!!.onSuggestionClicked(mSuggestionId)
-    }
+    mAdapter?.onSuggestionClicked(mSuggestionId)
   }
 
   protected fun onSuggestionQueryRefineClicked() {
-    if (mAdapter != null) {
-      mAdapter!!.onSuggestionQueryRefineClicked(mSuggestionId)
-    }
+    mAdapter?.onSuggestionQueryRefineClicked(mSuggestionId)
   }
 
-  private inner class ClickListener : OnClickListener {
-    @Override
-    override fun onClick(v: View?) {
-      onSuggestionClicked()
-    }
+  private companion object {
+    const val SEGMENT_UNSET = -1
+    const val SEGMENT_FIRST = 1
+    const val SEGMENT_LAST = 2
   }
 }

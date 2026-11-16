@@ -15,6 +15,8 @@
  */
 package com.android.quicksearchbox
 
+import com.android.quicksearchbox.engines.SearchEngine
+
 /**
  * Interface for search settings.
  *
@@ -38,4 +40,19 @@ interface SearchSettings {
   fun setUseGoogleCom(useGoogleCom: Boolean)
   val searchBaseDomainApplyTime: Long
   var searchBaseDomain: String?
+
+  /** Id of the selected web search provider, see [com.android.quicksearchbox.engines.SearchEngines]. */
+  var searchEngineId: String
+
+  /** The user-defined search provider, or `null` if none has been set up. */
+  var customSearchEngine: SearchEngine?
+
+  /** Whether suggestions are requested from the selected search provider while typing. */
+  var showWebSuggestions: Boolean
+
+  /** Whether the wallpaper behind the search UI is blurred. */
+  var blurWallpaper: Boolean
+
+  /** Strength of the wallpaper blur, in dp. */
+  var blurRadiusDp: Int
 }

@@ -23,6 +23,8 @@ import android.content.SharedPreferences
 import android.content.SharedPreferences.Editor
 import android.util.Log
 import com.android.common.SharedPreferencesCompat
+import com.android.quicksearchbox.engines.SearchEngine
+import com.android.quicksearchbox.engines.SearchEngines
 
 /** Manages user settings. */
 class SearchSettingsImpl(context: Context?, config: Config?) : SearchSettings {
@@ -143,6 +145,56 @@ class SearchSettingsImpl(context: Context?, config: Config?) : SearchSettings {
       SharedPreferencesCompat.apply(sharedPrefEditor)
     }
 
+  @get:Override
+  @set:Override
+  override var searchEngineId: String
+    get() = searchPreferences.getString(SEARCH_ENGINE_PREF, null) ?: SearchEngines.GOOGLE_ID
+    set(value) = storeString(SEARCH_ENGINE_PREF, value)
+
+  @get:Override
+  @set:Override
+  override var customSearchEngine: SearchEngine?
+    get() {
+      val prefs = searchPreferences
+      val name = prefs.getString(CUSTOM_ENGINE_NAME_PREF, null) ?: return null
+      val searchUrl = prefs.getString(CUSTOM_ENGINE_SEARCH_URL_PREF, null) ?: return null
+      val suggestUrl = prefs.getString(CUSTOM_ENGINE_SUGGEST_URL_PREF, null)
+      return SearchEngine(SearchEngines.CUSTOM_ID, name, searchUrl, suggestUrl)
+    }
+    set(value) {
+      val editor: Editor = searchPreferences.edit()
+      if (value == null) {
+        editor
+          .remove(CUSTOM_ENGINE_NAME_PREF)
+          .remove(CUSTOM_ENGINE_SEARCH_URL_PREF)
+          .remove(CUSTOM_ENGINE_SUGGEST_URL_PREF)
+      } else {
+        editor
+          .putString(CUSTOM_ENGINE_NAME_PREF, value.name)
+          .putString(CUSTOM_ENGINE_SEARCH_URL_PREF, value.searchUrl)
+          .putString(CUSTOM_ENGINE_SUGGEST_URL_PREF, value.suggestUrl)
+      }
+      SharedPreferencesCompat.apply(editor)
+    }
+
+  @get:Override
+  @set:Override
+  override var showWebSuggestions: Boolean
+    get() = searchPreferences.getBoolean(SHOW_WEB_SUGGESTIONS_PREF, true)
+    set(value) = storeBoolean(SHOW_WEB_SUGGESTIONS_PREF, value)
+
+  @get:Override
+  @set:Override
+  override var blurWallpaper: Boolean
+    get() = searchPreferences.getBoolean(BLUR_WALLPAPER_PREF, true)
+    set(value) = storeBoolean(BLUR_WALLPAPER_PREF, value)
+
+  @get:Override
+  @set:Override
+  override var blurRadiusDp: Int
+    get() = searchPreferences.getInt(BLUR_RADIUS_DP_PREF, DEFAULT_BLUR_RADIUS_DP)
+    set(value) = storeInt(BLUR_RADIUS_DP_PREF, value)
+
   companion object {
     private const val DBG = false
     private const val TAG = "QSB.SearchSettingsImpl"
@@ -176,6 +228,18 @@ class SearchSettingsImpl(context: Context?, config: Config?) : SearchSettings {
      * @link{System.currentTimeMillis()}.
      */
     private const val SEARCH_BASE_DOMAIN_APPLY_TIME = "search_base_domain_apply_time"
+
+    /** Preference keys for the web search provider selection. */
+    private const val SEARCH_ENGINE_PREF = "search_engine_id"
+    private const val CUSTOM_ENGINE_NAME_PREF = "custom_engine_name"
+    private const val CUSTOM_ENGINE_SEARCH_URL_PREF = "custom_engine_search_url"
+    private const val CUSTOM_ENGINE_SUGGEST_URL_PREF = "custom_engine_suggest_url"
+    private const val SHOW_WEB_SUGGESTIONS_PREF = "show_web_suggestions"
+
+    /** Preference keys for the wallpaper blur. */
+    private const val BLUR_WALLPAPER_PREF = "blur_wallpaper"
+    private const val BLUR_RADIUS_DP_PREF = "blur_radius_dp"
+    const val DEFAULT_BLUR_RADIUS_DP = 32
   }
 
   init {

@@ -75,7 +75,8 @@ class SearchWidgetProvider : BroadcastReceiver() {
       intent: Intent?
     ) {
       intent?.setPackage(context?.getPackageName())
-      val pendingIntent: PendingIntent = PendingIntent.getActivity(context, 0, intent, 0)
+      val pendingIntent: PendingIntent =
+        PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_IMMUTABLE)
       views.setOnClickPendingIntent(viewId, pendingIntent)
     }
   }
