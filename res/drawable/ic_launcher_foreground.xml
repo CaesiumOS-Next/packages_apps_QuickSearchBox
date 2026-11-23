@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Search (com.android.quicksearchbox) – adaptive icon foreground, "Aurora B3".
+  Drawn on a 432-unit viewport (4x the 108dp adaptive canvas); the glyph sits inside the 66dp safe zone.
+  Needs API 24+ for gradient strokes via aapt:attr (adaptive icons are API 26+ anyway).
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="432"
+    android:viewportHeight="432">
+
+    <!-- Handle -->
+    <path
+        android:pathData="M258,258 L308,308"
+        android:strokeWidth="42"
+        android:strokeLineCap="round">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:type="linear"
+                android:startX="258"
+                android:startY="258"
+                android:endX="308"
+                android:endY="308">
+                <item android:offset="0" android:color="#FF3B7DFF" />
+                <item android:offset="1" android:color="#FF5B4DF0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Ring -->
+    <path
+        android:pathData="M122,196 a74,74 0 1,0 148,0 a74,74 0 1,0 -148,0"
+        android:strokeWidth="38">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:type="linear"
+                android:startX="122"
+                android:startY="122"
+                android:endX="270"
+                android:endY="270">
+                <item android:offset="0" android:color="#FF1FD0C8" />
+                <item android:offset="0.5" android:color="#FF2F8CFF" />
+                <item android:offset="1" android:color="#FF5B4DF0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Faint glass lens -->
+    <path android:pathData="M140,196 a56,56 0 1,0 112,0 a56,56 0 1,0 -112,0">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="162.4"
+                android:startY="140"
+                android:endX="229.6"
+                android:endY="252">
+                <item android:offset="0" android:color="#57E3C4FF" />
+                <item android:offset="1" android:color="#298BD6FF" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Lens shine -->
+    <path android:pathData="M140,196 a56,56 0 1,0 112,0 a56,56 0 1,0 -112,0">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="radial"
+                android:centerX="173.6"
+                android:centerY="164.6"
+                android:gradientRadius="67.2">
+                <item android:offset="0" android:color="#99FFFFFF" />
+                <item android:offset="1" android:color="#00FFFFFF" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Highlight on the ring -->
+    <path
+        android:pathData="M126.5,170.7 A74,74 0 0 1 170.7,126.5"
+        android:strokeColor="#80FFFFFF"
+        android:strokeWidth="9"
+        android:strokeLineCap="round" />
+</vector>

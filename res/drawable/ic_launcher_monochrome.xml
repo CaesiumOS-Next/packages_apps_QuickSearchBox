@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Search (com.android.quicksearchbox) – monochrome layer for themed icons (Android 13+).
+  The system ignores the colour and tints by alpha, so only opaque vs. translucent matters.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="432"
+    android:viewportHeight="432">
+
+    <!-- Handle -->
+    <path
+        android:pathData="M258,258 L308,308"
+        android:strokeColor="#FF000000"
+        android:strokeWidth="42"
+        android:strokeLineCap="round" />
+
+    <!-- Ring -->
+    <path
+        android:pathData="M122,196 a74,74 0 1,0 148,0 a74,74 0 1,0 -148,0"
+        android:strokeColor="#FF000000"
+        android:strokeWidth="38" />
+
+    <!-- Lens, translucent so it reads as glass -->
+    <path
+        android:fillColor="#61000000"
+        android:pathData="M140,196 a56,56 0 1,0 112,0 a56,56 0 1,0 -112,0" />
+</vector>
