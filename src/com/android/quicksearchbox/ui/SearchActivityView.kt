@@ -130,7 +130,7 @@ abstract class SearchActivityView : RelativeLayout {
     get() = qsbApplication.voiceSearch
 
   protected fun createSuggestionsAdapter(): SuggestionsAdapter<RecyclerView.Adapter<*>> {
-    return DelayingSuggestionsAdapter(SuggestionsListAdapter(qsbApplication.suggestionViewFactory))
+    return DelayingSuggestionsAdapter(SuggestionsListAdapter(qsbApplication.suggestionViewFactory!!))
   }
 
   @Suppress("UNUSED_PARAMETER") fun setMaxPromotedResults(maxPromoted: Int) {}
