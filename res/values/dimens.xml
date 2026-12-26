@@ -22,8 +22,8 @@
     <!-- Suggestions are a segmented list: large corners on the outside of the list, small ones
          where two suggestions meet. -->
     <dimen name="suggestion_gap">2dp</dimen>
-    <dimen name="suggestion_corner_outer">24dp</dimen>
-    <dimen name="suggestion_corner_inner">6dp</dimen>
+    <dimen name="suggestion_corner_outer">20dp</dimen>
+    <dimen name="suggestion_corner_inner">4dp</dimen>
 
     <!-- The same for the groups of settings. -->
     <dimen name="settings_gap">2dp</dimen>
